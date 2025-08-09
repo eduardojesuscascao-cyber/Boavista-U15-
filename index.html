@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Boavista FC Sub-15</title>
+  <style>
+    /* Reset simples */
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin:0; font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      background: #000;
+      color: #fff;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    main {
+      width: 100%;
+      max-width: 1100px;
+      padding: 1rem 1.5rem 3rem;
+      flex-grow: 1;
+    }
+    h1,h2,h3 {
+      margin: 0 0 0.8rem 0;
+    }
+    button {
+      cursor: pointer;
+    }
+
+    /* ========== CABEÇALHO ========== */
+    header {
+      background: #000;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.8rem 1.5rem;
+      border-bottom: 2px solid #fff;
+      flex-wrap: wrap;
+      width: 100%;
+      max-width: 1100px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .logo-container {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    .logo-container img {
+      width: 50px;
+      height: 50px;
+      object-fit: contain;
+      filter: invert(1);
+    }
+    .club-name h1 {
+      font-size: 1.5rem;
+      margin: 0;
+      font-weight: 700;
+      letter-spacing: 1px;
+      line-height: 1;
+    }
+    .club-name span {
+      font-size: 0.9rem;
+      font-style: italic;
+      opacity: 0.7;
+      display: block;
+      margin-top: -0.3rem;
+    }
+    nav ul {
+      list-style: none;
+      display: flex;
+      gap: 1.2rem;
+      margin: 0;
+      padding: 0;
+    }
+    nav ul li {
+      display: inline;
+    }
+    .nav-btn {
+      background: none;
+      border: none;
+      color: #fff;
+      font-weight: 600;
+      font-size: 1rem;
+      cursor: pointer;
+      padding: 0.3rem 0.6rem;
+      border-bottom: 3px solid transparent;
+      transition: border-color 0.3s ease, color 0.3s ease;
+    }
+    .nav-btn:hover,
+    .nav-btn:focus {
+      color: #ccc;
+      outline: none;
+    }
+    .nav-btn.active {
+      border-bottom-color: #fff;
+      font-weight: 700;
+    }
+    /* Responsivo simples */
+    @media (max-width: 600px) {
+      header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.7rem;
+      }
+      nav ul {
+        flex-wrap: wrap;
+        gap: 0.8rem;
+      }
+    }
+
+    /* ========== SEÇÕES ========== */
+    section {
+      display: none;
+      margin-top: 1rem;
+    }
+    section.active {
+      display: block;
+    }
+
+    /* ========== PLANTEL ========== */
+    #plantel table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #111;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    #plantel th, #plantel td {
+      padding: 0.6rem 0.9rem;
+      border-bottom: 1px solid #333;
+      text-align: left;
+    }
+    #plantel th {
+      background: #222;
+      font-weight: 700;
+      user-select: none;
+    }
+    #plantel tbody tr:hover {
+      background: #222;
+    }
+    #plantel input[type="text"] {
+      background: #000;
+      border: none;
+      border-bottom: 1px solid #555;
+      color: #fff;
+      width: 100%;
+      font-size: 1rem;
+      padding: 2px 4px;
+    }
+    #plantel input[type="text"]:focus {
+      outline: none;
+      border-color: #fff;
+    }
+    #add-jogador {
+      margin-top: 0.8rem;
+      background: none;
+      border: 1.8px solid #fff;
+      color: #fff;
+      padding: 0.4rem 1rem;
+      border-radius: 6px;
+      font-weight: 600;
+      transition: background-color 0.3s ease;
+    }
+    #add-jogador:hover {
+      background: #fff;
+      color: #000;
+    }
+
+    /* Limitar 25 jogadores: botão desabilita */
+    #add-jogador:disabled {
+      border-color: #555;
+      color: #555;
+      cursor: not-allowed;
+    }
+
+    /* ========== CALENDÁRIO ========== */
+    #calendario textarea {
+      width: 100%;
+      min-height: 150px;
+      background: #111;
+      color: #fff;
+      border: 1px solid #444;
+      border-radius: 6px;
+      padding: 0.7rem;
+      font-family: monospace, monospace;
+      font-size: 1rem;
+      resize: vertical;
+    }
+
+    /* ========== JOGOS ========== */
+    .jogos-container {
+      background: #111;
+      border-radius: 8px;
+      padding: 0.8rem 1rem;
+    }
+    .jogos-container h3 {
+      margin-top: 0;
+    }
+    .jogos-list {
+      list-style: none;
+      margin: 0; padding: 0;
+      max-height: 320px;
+      overflow-y: auto;
+    }
+    .jogos-list li {
+      padding: 0.5rem 0.4rem;
+      border-bottom: 1px solid #222;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.6rem;
+      font-size: 0.95rem;
+    }
+    .jogos-list li:nth-child(odd) {
+      background: #121212;
+    }
+    .jogos-list li:last-child {
+      border-bottom: none;
+    }
+    .jogos-list span {
+      flex: 1;
+    }
+    .jogos-list button {
+      background: none;
+      border: none;
+      color: #fff;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      padding: 0 6px;
+      transition: color 0.3s ease;
+    }
+    .jogos-list button:hover {
+      color: #aaa;
+    }
+    #add-jogo-oficial, #add-jogo-amigavel {
+      margin: 0.8rem 0 1rem;
+      background: none;
+      border: 1.8px solid #fff;
+      color: #fff;
+      padding: 0.4rem 1rem;
+      border-radius: 6px;
+      font-weight: 600;
+      transition: background-color 0.3s ease;
+    }
+    #add-jogo-oficial:hover,
+    #add-jogo-amigavel:hover {
+      background: #fff;
+      color: #000;
+    }
+
+    /* ========== MODAL ========== */
+    #modal-bg {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.85);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 100;
+      padding: 1rem;
+    }
+    #modal-bg.show {
+      display: flex;
+    }
+    #modal-form {
+      background: #111;
+      border-radius: 12px;
+      padding: 1.5rem 2rem;
+      width: 320px;
+      max-width: 100%;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      position: relative;
+      box-shadow: 0 0 15px #000;
+    }
+    #modal-form label {
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    #modal-form input[type="text"],
+    #modal-form input[type="url"],
+    #modal-form input[type="date"] {
+      padding: 0.4rem 0.6rem;
+      font-size: 1rem;
+      border: 1px solid #555;
+      border-radius: 6px;
+      background: #000;
+      color: #fff;
+      width: 100%;
+    }
+    #modal-form input[type="text"]:focus,
+    #modal-form input[type="url"]:focus,
+    #modal-form input[type="date"]:focus {
+      outline: none;
+      border-color: #fff;
+    }
+    #modal-form button[type="submit"] {
+      background: none;
+      border: 1.8px solid #fff;
+      color: #fff;
+      padding: 0.5rem 1.2rem;
+      border-radius: 6px;
+      font-weight: 600;
+      transition: background-color 0.3s ease;
+      align-self: flex-start;
+    }
+    #modal-form button[type="submit"]:hover {
+      background: #fff;
+      color: #000;
+    }
+    #modal-close {
+      position: absolute;
+      top: 8px;
+      right: 12px;
+      background: none;
+      border: none;
+      font-size: 1.6rem;
+      color: #fff;
+      cursor: pointer;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    /* ========== ANÁLISE TÁTICA (VIDEOS) ========== */
+    #analise {
+      max-width: 100%;
+    }
+    #analise h2 {
+      margin-bottom: 0.5rem;
+    }
+    #add-video {
+      margin-bottom: 1rem;
+      background: none;
+      border: 1.8px solid #fff;
+      color: #fff;
+      padding: 0.4rem 1rem;
+      border-radius: 6px;
+      font-weight: 600;
+      transition: background-color 0.3s ease;
+    }
+    #add-video:hover {
+      background: #fff;
+      color: #000;
+    }
+    .videos-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .video-card {
+      background: #111;
+      border: 1px solid #fff;
+      padding: 0.5rem;
+      width: 320px;
+      border-radius: 8px;
+      color: white;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .video-card iframe {
+      width: 100%;
+      height: 180px;
+      border-radius: 6px;
+      background: black;
+    }
+    .video-title {
+      margin-top: 0.5rem;
+      font-weight: bold;
+      text-align: center;
+      word-break: break-word;
+    }
+    .video-card button {
+      margin-top: 0.5rem;
+      background: #222;
+      border: none;
+      color: #fff;
+      cursor: pointer;
+      border-radius: 4px;
+      padding: 0.3rem 0.6rem;
+      font-size: 0.9rem;
+      width: 48%;
+    }
+    .video-card button:hover {
+      background: #444;
+    }
+    .video-card .btn-container {
+      display: flex;
+      justify-content: space-between;
+      width: 100%;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo-container" role="banner">
+    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/7/72/Boavista_FC_logo.svg/120px-Boavista_FC_logo.svg.png" alt="Símbolo do Boavista FC" />
+    <div class="club-name">
+      <h1>Boavista FC</h1>
+      <span>Escalão Sub-15</span>
+    </div>
+  </div>
+  <nav aria-label="Menu principal">
+    <ul>
+      <li><button class="nav-btn active" data-section="plantel">Plantel</button></li>
+      <li><button class="nav-btn" data-section="calendario">Calendário</button></li>
+      <li><button class="nav-btn" data-section="jogosOficiais">Jogos Oficiais</button></li>
+      <li><button class="nav-btn" data-section="jogosAmigaveis">Jogos Amigáveis</button></li>
+      <li><button class="nav-btn" data-section="analise">Análise Tática</button></li>
+    </ul>
+  </nav>
+</header>
+
+<main>
+  <!-- Plantel -->
+  <section id="plantel" class="active" aria-label="Plantel da equipa">
+    <h2>Plantel - 25 Jogadores</h2>
+    <table role="grid" aria-readonly="false">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Nome</th>
+          <th>Posição</th>
+          <th>Idade</th>
+        </tr>
+      </thead>
+      <tbody id="plantel-body">
+        <!-- Linhas serão geradas pelo JS -->
+      </tbody>
+    </table>
+    <button id="add-jogador" aria-label="Adicionar jogador">Adicionar Jogador</button>
+  </section>
+
+  <!-- Calendário -->
+  <section id="calendario" aria-label="Calendário de treinos e jogos">
+    <h2>Calendário</h2>
+    <p style="opacity:0.7; font-style: italic; font-size: 0.9rem; margin-bottom: 0.6rem;">
+      Insira aqui o calendário de treinos, eventos e jogos (pode ser texto livre, listas ou datas).
+    </p>
+    <textarea id="calendario-text" aria-multiline="true" aria-label="Área para inserir calendário"></textarea>
+  </section>
+
+  <!-- Jogos Oficiais -->
+  <section id="jogosOficiais" aria-label="Jogos oficiais">
+    <h2>Jogos Oficiais</h2>
+    <button id="add-jogo-oficial">Adicionar Jogo Oficial</button>
+    <div class="jogos-container">
+      <ul id="lista-jogos-oficiais" class="jogos-list" aria-live="polite" aria-relevant="additions removals"></ul>
+    </div>
+  </section>
+
+  <!-- Jogos Amigáveis -->
+  <section id="jogosAmigaveis" aria-label="Jogos amigáveis">
+    <h2>Jogos Amigáveis</h2>
+    <button id="add-jogo-amigavel">Adicionar Jogo Amigável</button>
+    <div class="jogos-container">
+      <ul id="lista-jogos-amigaveis" class="jogos-list" aria-live="polite" aria-relevant="additions removals"></ul>
+    </div>
+  </section>
+
+  <!-- Análise Tática (Vídeos) -->
+  <section id="analise" aria-label="Análise tática com vídeos">
+    <h2>Análise Tática - Vídeos</h2>
+    <button id="add-video">Adicionar Vídeo</button>
+    <div id="videos-list" class="videos-list" role="list"></div>
+  </section>
+</main>
+
+<!-- Modal para edição/adição -->
+<div id="modal-bg" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <form id="modal-form" aria-live="polite" novalidate>
+    <button type="button" id="modal-close" aria-label="Fechar modal">×</button>
+    <!-- Conteúdo do modal gerado pelo JS -->
+  </form>
+</div>
+
+<script>
+  // Dados principais
+  let plantel = [];
+  let calendario = '';
+  let jogosOficiais = [];
+  let jogosAmigaveis = [];
+  let videos = [];
+
+  // Limites
+  const MAX_JOGADORES = 25;
+
+  // Estado atual edição modal
+  let currentEdit = null;
+
+  // Elementos base
+  const plantelBody = document.getElementById('plantel-body');
+  const calendarioText = document.getElementById('calendario-text');
+  const listaJogosOficiais = document.getElementById('lista-jogos-oficiais');
+  const listaJogosAmigaveis = document.getElementById('lista-jogos-amigaveis');
+  const videosList = document.getElementById('videos-list');
+  const modalBg = document.getElementById('modal-bg');
+  const modalForm = document.getElementById('modal-form');
+
+  // ======= Funções salvar/carregar dados no localStorage =======
+  function salvarDados() {
+    localStorage.setItem('plantel', JSON.stringify(plantel));
+    localStorage.setItem('calendario', calendario);
+    localStorage.setItem('jogosOficiais', JSON.stringify(jogosOficiais));
+    localStorage.setItem('jogosAmigaveis', JSON.stringify(jogosAmigaveis));
+    localStorage.setItem('videos', JSON.stringify(videos));
+  }
+  function carregarDados() {
+    const p = localStorage.getItem('plantel');
+    if (p) plantel = JSON.parse(p);
+    else {
+      // Plantel vazio inicial
+      plantel = [];
+    }
+    const c = localStorage.getItem('calendario');
+    if (c) calendario = c;
+    const jOf = localStorage.getItem('jogosOficiais');
+    if (jOf) jogosOficiais = JSON.parse(jOf);
+    const jAm = localStorage.getItem('jogosAmigaveis');
+    if (jAm) jogosAmigaveis = JSON.parse(jAm);
+    const vids = localStorage.getItem('videos');
+    if (vids) videos = JSON.parse(vids);
+  }
+
+  // ======= Renderizar Plantel =======
+  function renderPlantel() {
+    plantelBody.innerHTML = '';
+    plantel.forEach((jogador, i) => {
+      const tr = document.createElement('tr');
+      // Número
+      const tdNum = document.createElement('td');
+      tdNum.textContent = i + 1;
+      // Nome (input editável)
+      const tdNome = document.createElement('td');
+      const inputNome = document.createElement('input');
+      inputNome.type = 'text';
+      inputNome.value = jogador.nome;
+      inputNome.setAttribute('aria-label', `Nome do jogador ${i+1}`);
+      inputNome.oninput = e => {
+        plantel[i].nome = e.target.value;
+        salvarDados();
+      };
+      tdNome.appendChild(inputNome);
+
+      // Posição
+      const tdPos = document.createElement('td');
+      const inputPos = document.createElement('input');
+      inputPos.type = 'text';
+      inputPos.value = jogador.posicao;
+      inputPos.setAttribute('aria-label', `Posição do jogador ${i+1}`);
+      inputPos.oninput = e => {
+        plantel[i].posicao = e.target.value;
+        salvarDados();
+      };
+      tdPos.appendChild(inputPos);
+
+      // Idade
+      const tdIdade = document.createElement('td');
+      const inputIdade = document.createElement('input');
+      inputIdade.type = 'text';
+      inputIdade.value = jogador.idade;
+      inputIdade.setAttribute('aria-label', `Idade do jogador ${i+1}`);
+      inputIdade.oninput = e => {
+        plantel[i].idade = e.target.value;
+        salvarDados();
+      };
+      tdIdade.appendChild(inputIdade);
+
+      tr.appendChild(tdNum);
+      tr.appendChild(tdNome);
+      tr.appendChild(tdPos);
+      tr.appendChild(tdIdade);
+      plantelBody.appendChild(tr);
+    });
+
+    // Atualizar botão de adicionar
+    document.getElementById('add-jogador').disabled = plantel.length >= MAX_JOGADORES;
+  }
+
+  // ======= Renderizar Calendário =======
+  function renderCalendario() {
+    calendarioText.value = calendario;
+  }
+
+  // ======= Renderizar Jogos Oficiais =======
+  function renderJogosOficiais() {
+    listaJogosOficiais.innerHTML = '';
+    jogosOficiais.forEach((jogo, i) => {
+      const li = document.createElement('li');
+      li.tabIndex = 0;
+      li.textContent = `${jogo.data} - ${jogo.adversario} (${jogo.resultado || "sem resultado"})`;
+      const btnDel = document.createElement('button');
+      btnDel.textContent = 'Remover';
+      btnDel.setAttribute('aria-label', `Remover jogo oficial ${jogo.data} contra ${jogo.adversario}`);
+      btnDel.onclick = () => {
+        jogosOficiais.splice(i, 1);
+        salvarDados();
+        renderJogosOficiais();
+      };
+      li.appendChild(btnDel);
+      listaJogosOficiais.appendChild(li);
+    });
+  }
+
+  // ======= Renderizar Jogos Amigáveis =======
+  function renderJogosAmigaveis() {
+    listaJogosAmigaveis.innerHTML = '';
+    jogosAmigaveis.forEach((jogo, i) => {
+      const li = document.createElement('li');
+      li.tabIndex = 0;
+      li.textContent = `${jogo.data} - ${jogo.adversario} (${jogo.resultado || "sem resultado"})`;
+      const btnDel = document.createElement('button');
+      btnDel.textContent = 'Remover';
+      btnDel.setAttribute('aria-label', `Remover jogo amigável ${jogo.data} contra ${jogo.adversario}`);
+      btnDel.onclick = () => {
+        jogosAmigaveis.splice(i, 1);
+        salvarDados();
+        renderJogosAmigaveis();
+      };
+      li.appendChild(btnDel);
+      listaJogosAmigaveis.appendChild(li);
+    });
+  }
+
+  // ======= Renderizar Vídeos =======
+  function renderVideos() {
+    videosList.innerHTML = '';
+    videos.forEach((video, i) => {
+      const card = document.createElement('div');
+      card.className = 'video-card';
+      card.setAttribute('role', 'listitem');
+
+      // iframe vídeo
+      const iframe = document.createElement('iframe');
+      iframe.src = video.url;
+      iframe.title = video.titulo || `Vídeo ${i+1}`;
+      iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+      iframe.allowFullscreen = true;
+      card.appendChild(iframe);
+
+      // título
+      const title = document.createElement('div');
+      title.className = 'video-title';
+      title.textContent = video.titulo || 'Sem título';
+      card.appendChild(title);
+
+      // botões editar/remover
+      const btnContainer = document.createElement('div');
+      btnContainer.className = 'btn-container';
+
+      const btnEdit = document.createElement('button');
+      btnEdit.textContent = 'Editar';
+      btnEdit.onclick = () => abrirModal('video', i);
+      btnEdit.setAttribute('aria-label', `Editar vídeo ${video.titulo || i+1}`);
+      btnContainer.appendChild(btnEdit);
+
+      const btnDel = document.createElement('button');
+      btnDel.textContent = 'Remover';
+      btnDel.onclick = () => {
+        videos.splice(i, 1);
+        salvarDados();
+        renderVideos();
+      };
+      btnDel.setAttribute('aria-label', `Remover vídeo ${video.titulo || i+1}`);
+      btnContainer.appendChild(btnDel);
+
+      card.appendChild(btnContainer);
+      videosList.appendChild(card);
+    });
+  }
+
+  // ======= Função abrir modal para adicionar/editar =======
+  // tipos: 'jogoOficial', 'jogoAmigavel', 'video'
+  function abrirModal(tipo, index = null) {
+    currentEdit = { tipo, index };
+    modalBg.setAttribute('aria-hidden', 'false');
+    modalBg.classList.add('show');
+    modalForm.innerHTML = '<button type="button" id="modal-close" aria-label="Fechar modal">×</button>';
+
+    // Close botão
+    document.getElementById('modal-close').onclick = fecharModal;
+
+    if (tipo === 'jogoOficial' || tipo === 'jogoAmigavel') {
+      const jogo = (index !== null) ? (tipo === 'jogoOficial' ? jogosOficiais[index] : jogosAmigaveis[index]) : { data:'', adversario:'', resultado:'' };
+
+      modalForm.setAttribute('aria-label', 'Formulário para adicionar ou editar jogo');
+
+      modalForm.insertAdjacentHTML('beforeend', `
+        <h3 id="modal-title">${index === null ? 'Adicionar' : 'Editar'} Jogo ${tipo === 'jogoOficial' ? 'Oficial' : 'Amigável'}</h3>
+        <label for="data-jogo">Data:</label>
+        <input type="date" id="data-jogo" name="data-jogo" value="${jogo.data || ''}" required />
+        <label for="adversario-jogo">Adversário:</label>
+        <input type="text" id="adversario-jogo" name="adversario-jogo" value="${jogo.adversario || ''}" required />
+        <label for="resultado-jogo">Resultado (opcional):</label>
+        <input type="text" id="resultado-jogo" name="resultado-jogo" value="${jogo.resultado || ''}" />
+        <button type="submit">${index === null ? 'Adicionar' : 'Salvar'}</button>
+      `);
+    }
+    else if (tipo === 'video') {
+      const video = (index !== null) ? videos[index] : { titulo: '', url: '' };
+      modalForm.setAttribute('aria-label', 'Formulário para adicionar ou editar vídeo');
+      modalForm.insertAdjacentHTML('beforeend', `
+        <h3 id="modal-title">${index === null ? 'Adicionar' : 'Editar'} Vídeo</h3>
+        <label for="titulo-video">Título:</label>
+        <input type="text" id="titulo-video" name="titulo-video" value="${video.titulo || ''}" required />
+        <label for="url-video">URL do vídeo (iframe embed, ex: YouTube):</label>
+        <input type="url" id="url-video" name="url-video" value="${video.url || ''}" placeholder="https://www.youtube.com/embed/VIDEO_ID" required />
+        <button type="submit">${index === null ? 'Adicionar' : 'Salvar'}</button>
+      `);
+    }
+
+    modalForm.onsubmit = e => {
+      e.preventDefault();
+      if (currentEdit.tipo === 'jogoOficial' || currentEdit.tipo === 'jogoAmigavel') {
+        const data = modalForm.querySelector('#data-jogo').value;
+        const adversario = modalForm.querySelector('#adversario-jogo').value.trim();
+        const resultado = modalForm.querySelector('#resultado-jogo').value.trim();
+        if (!data || !adversario) {
+          alert('Data e adversário são obrigatórios.');
+          return;
+        }
+        const jogoObj = { data, adversario, resultado };
+
+        if (currentEdit.index === null) {
+          if (currentEdit.tipo === 'jogoOficial') jogosOficiais.push(jogoObj);
+          else jogosAmigaveis.push(jogoObj);
+        } else {
+          if (currentEdit.tipo === 'jogoOficial') jogosOficiais[currentEdit.index] = jogoObj;
+          else jogosAmigaveis[currentEdit.index] = jogoObj;
+        }
+        salvarDados();
+        renderJogosOficiais();
+        renderJogosAmigaveis();
+        fecharModal();
+      }
+      else if (currentEdit.tipo === 'video') {
+        const titulo = modalForm.querySelector('#titulo-video').value.trim();
+        const url = modalForm.querySelector('#url-video').value.trim();
+        if (!titulo || !url) {
+          alert('Título e URL do vídeo são obrigatórios.');
+          return;
+        }
+        const videoObj = { titulo, url };
+        if (currentEdit.index === null) {
+          videos.push(videoObj);
+        } else {
+          videos[currentEdit.index] = videoObj;
+        }
+        salvarDados();
+        renderVideos();
+        fecharModal();
+      }
+    };
+  }
+
+  function fecharModal() {
+    modalBg.setAttribute('aria-hidden', 'true');
+    modalBg.classList.remove('show');
+    modalForm.innerHTML = '';
+    currentEdit = null;
+  }
+
+  // ======= Eventos =======
+  document.querySelectorAll('.nav-btn').forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll('section').forEach(sec => sec.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const sec = document.getElementById(btn.dataset.section);
+      if (sec) sec.classList.add('active');
+    };
+  });
+
+  document.getElementById('add-jogador').onclick = () => {
+    if (plantel.length < MAX_JOGADORES) {
+      plantel.push({ nome: '', posicao: '', idade: '' });
+      salvarDados();
+      renderPlantel();
+    }
+  };
+
+  calendarioText.oninput = e => {
+    calendario = e.target.value;
+    salvarDados();
+  };
+
+  document.getElementById('add-jogo-oficial').onclick = () => abrirModal('jogoOficial');
+  document.getElementById('add-jogo-amigavel').onclick = () => abrirModal('jogoAmigavel');
+  document.getElementById('add-video').onclick = () => abrirModal('video');
+
+  modalBg.onclick = e => {
+    if (e.target === modalBg) fecharModal();
+  };
+
+  // ======= Inicialização =======
+  carregarDados();
+  renderPlantel();
+  renderCalendario();
+  renderJogosOficiais();
+  renderJogosAmigaveis();
+  renderVideos();
+
+</script>
+</body>
+</html>
